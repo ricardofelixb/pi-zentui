@@ -107,7 +107,7 @@ describe("filled user-message style", () => {
 		Reflect.set(theme, "getFgAnsi", (token: string) => fgAnsi[token] ?? "\x1b[39m");
 		for (const [background, expected] of [
 			["accent", "\x1b[48;2;1;2;3m"],
-			["success bold", "\x1b[48;5;99m"],
+			["success bold", "\x1b[1;48;5;99m"],
 			["muted", "\x1b[100m"],
 		]) {
 			const rows = renderUserMessageStyle({
@@ -119,6 +119,22 @@ describe("filled user-message style", () => {
 			expect(rows[0]).toContain(expected);
 			expect(rows[0]).not.toContain(THEME_BG);
 		}
+	});
+
+	it("treats modifiers in a theme-token override as modifiers, not colors", () => {
+		const theme = stubTheme();
+		const fgAnsi: Record<string, string> = { accent: "\x1b[38;2;1;2;3m", dim: "\x1b[38;5;8m" };
+		Reflect.set(theme, "getFgAnsi", (token: string) => fgAnsi[token] ?? "\x1b[39m");
+		const render = (background: string) =>
+			renderUserMessageStyle({
+				text: "Hello",
+				width: 12,
+				theme,
+				config: filledConfig(background),
+			})[0];
+		expect(render("dim accent")).toContain("\x1b[2;48;2;1;2;3m");
+		expect(render("bold accent")).toContain("\x1b[1;48;2;1;2;3m");
+		expect(render("bold accent")).not.toBe(render("accent"));
 	});
 
 	it("renders no background for an empty (unstyled) override", () => {

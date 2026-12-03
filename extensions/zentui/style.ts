@@ -341,8 +341,13 @@ function renderTerminalBackgroundStyle(tokens: string[], text: string): string |
 }
 
 // Pi themes expose tokens as foreground colors; reuse the same color as a background.
-function themeTokenBackgroundAnsi(theme: ThemeLike, tokens: string[]): string | undefined {
-	const token = tokens.find((candidate) => themeColorTokens.has(candidate as ThemeColor));
+// Modifier words (`dim`, `bold`) are never colors, even when a theme token shares the name.
+function themeTokenBackgroundParams(theme: ThemeLike, tokens: string[]): string | undefined {
+	const token = tokens.find(
+		(candidate) =>
+			!terminalStyleModifiers.has(candidate.toLowerCase()) &&
+			themeColorTokens.has(candidate as ThemeColor),
+	);
 	if (token === undefined) return undefined;
 	let fg: string;
 	try {
@@ -351,8 +356,8 @@ function themeTokenBackgroundAnsi(theme: ThemeLike, tokens: string[]): string | 
 		return undefined;
 	}
 	const params = /^\x1b\[([0-9;]+)m/.exec(fg)?.[1];
-	if (params?.startsWith("38;")) return `\x1b[48;${params.slice(3)}m`;
-	if (params && /^(?:3[0-7]|9[0-7])$/.test(params)) return `\x1b[${Number(params) + 10}m`;
+	if (params?.startsWith("38;")) return `48;${params.slice(3)}`;
+	if (params && /^(?:3[0-7]|9[0-7])$/.test(params)) return `${Number(params) + 10}`;
 	return undefined;
 }
 
@@ -369,8 +374,12 @@ export function renderBackgroundStyle(
 	const tokens = style.trim().split(/\s+/).filter(Boolean);
 	const terminal = renderTerminalBackgroundStyle(tokens, text);
 	if (terminal !== undefined || theme === undefined) return terminal;
-	const ansi = themeTokenBackgroundAnsi(theme, tokens);
-	return ansi === undefined ? undefined : `${ansi}${text}\x1b[49m`;
+	const background = themeTokenBackgroundParams(theme, tokens);
+	if (background === undefined) return undefined;
+	const modifiers = tokens.flatMap(
+		(token) => terminalStyleModifiers.get(token.toLowerCase()) ?? [],
+	);
+	return `\x1b[${[...modifiers, background].join(";")}m${text}\x1b[0m`;
 }
 
 /**
