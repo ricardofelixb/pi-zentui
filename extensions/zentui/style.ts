@@ -331,6 +331,21 @@ export function renderTerminalStyle(style: string, text: string): string {
 }
 
 /**
+ * Render a background style string: bare colors (`blue`, `236`, `#1e1e2e`) mean `bg:`.
+ * Returns undefined when the style sets no background color.
+ */
+export function renderTerminalBackgroundStyle(style: ColorSpec, text: string): string | undefined {
+	const tokens = style
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean)
+		.map((token) => (terminalColorToAnsi(token) === undefined ? token : `bg:${token}`));
+	if (!tokens.some((token) => token.toLowerCase().startsWith("bg:"))) return undefined;
+	const styled = renderTerminalStyle(tokens.join(" "), text);
+	return styled === text ? undefined : styled;
+}
+
+/**
  * Apply Starship-style terminal styling first, falling back to Pi theme tokens for
  * legacy config values such as "accent" or "syntaxKeyword".
  */

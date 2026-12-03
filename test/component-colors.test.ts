@@ -178,7 +178,9 @@ describe("typed component color inheritance", () => {
 				expect(config.components[owner].colors).toEqual({ [key]: "" });
 				delete (config.components[owner].colors as Record<string, string>)[key];
 				expect(componentColor(config, owner, key)).toBe(
-					owner === "selectorBorders" || ["prNumber", "prUrl", "ci", "tokenRate"].includes(key)
+					owner === "selectorBorders" ||
+						(owner === "userMessages" && key === "background") ||
+						["prNumber", "prUrl", "ci", "tokenRate"].includes(key)
 						? undefined
 						: "red",
 				);
@@ -192,7 +194,9 @@ describe("typed component color inheritance", () => {
 						key,
 					),
 				).toBe(
-					owner === "selectorBorders" || ["prNumber", "prUrl", "ci", "tokenRate"].includes(key)
+					owner === "selectorBorders" ||
+						(owner === "userMessages" && key === "background") ||
+						["prNumber", "prUrl", "ci", "tokenRate"].includes(key)
 						? undefined
 						: "green",
 				);

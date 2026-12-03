@@ -65,7 +65,7 @@ export type ContextStyle = "text" | "gauge" | "text+gauge";
 export type SeparatorStyle = "pipe" | "dot" | "chevron" | "none";
 export type ModelLabelSource = "id" | "name";
 export type EditorStyle = "opencode" | "opencode-copy-friendly" | "accent-rail" | "minimalist";
-export type UserMessageStyle = "framed" | "framed-copy-friendly" | "compact" | "labeled";
+export type UserMessageStyle = "framed" | "framed-copy-friendly" | "compact" | "labeled" | "filled";
 export type SelectorBorderStyle = "zentui";
 export type FooterStyle = "native" | "starship" | "hidden";
 export type WorkingLineSpinner =
@@ -1300,7 +1300,12 @@ function resolveUserMessagesSelection(
 		defaultComponents.userMessages.enabled,
 	);
 	const rawStyle = userMessages.style;
-	if (rawStyle === "compact" || rawStyle === "labeled" || rawStyle === "framed-copy-friendly") {
+	if (
+		rawStyle === "compact" ||
+		rawStyle === "labeled" ||
+		rawStyle === "framed-copy-friendly" ||
+		rawStyle === "filled"
+	) {
 		return { style: rawStyle, enabled: normalEnabled };
 	}
 	if (rawStyle === "framed" || hasOwn(framed, "copyFriendly")) {
@@ -1749,7 +1754,7 @@ const knownComponentStyleIds: Record<ComponentStyleOwner, ReadonlySet<string>> =
 		"polished",
 		"polished-copy-friendly",
 	]),
-	userMessages: new Set(["framed", "framed-copy-friendly", "compact", "labeled"]),
+	userMessages: new Set(["framed", "framed-copy-friendly", "compact", "labeled", "filled"]),
 	selectorBorders: new Set(["zentui"]),
 	footer: new Set(["native", "starship", "hidden"]),
 };

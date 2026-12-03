@@ -117,7 +117,7 @@ describe("filled user-message style", () => {
 	});
 
 	it("shows the filled block in the settings preview", () => {
-		const config = mergeConfig({}) as ZentuiConfig;
+		const config = mergeConfig({});
 		config.components.userMessages.style = "filled";
 		const rows = renderUserMessageSettingsPreview(config, stubTheme(), 40);
 		expect(rows.length).toBeGreaterThan(0);
@@ -146,7 +146,10 @@ describe("filled style on Pi's native user message", () => {
 
 		const component = message(text);
 		const bg = nativeBackground(component);
-		install(filledConfig(), stubTheme((_color, value) => bg(value)));
+		install(
+			filledConfig(),
+			stubTheme((_color, value) => bg(value)),
+		);
 		const rows = component.render(30);
 
 		expect(rows).toEqual([

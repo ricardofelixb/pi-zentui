@@ -136,6 +136,7 @@ const userMessageStyleLabels: Record<UserMessageStyle, string> = {
 	"framed-copy-friendly": "Framed (copy-friendly)",
 	compact: "Compact",
 	labeled: "Labeled",
+	filled: "Filled",
 };
 const userMessageStyleValues = Object.values(userMessageStyleLabels);
 const footerStyleLabels: Record<FooterStyle, string> = {

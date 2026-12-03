@@ -232,6 +232,7 @@ function nativeMarkdown(instance: PatchableUserMessagePrototype):
 				? undefined
 				: textStyle) as NonNullable<UserMessageStyleRenderInput["markdown"]>["defaultTextStyle"],
 			options: child.options as NonNullable<UserMessageStyleRenderInput["markdown"]>["options"],
+			...(direct1 && typeof child.paddingX === "number" ? { paddingX: child.paddingX } : {}),
 		},
 	};
 }
