@@ -3,6 +3,7 @@ import type { ColorSource, ColorSpec } from "./config.ts";
 
 type ThemeLike = {
 	fg(color: string, text: string): string;
+	getFgAnsi?(color: string): string;
 	bold?: (text: string) => string;
 	italic?: (text: string) => string;
 	underline?: (text: string) => string;
@@ -330,19 +331,46 @@ export function renderTerminalStyle(style: string, text: string): string {
 	return codes.length ? `\x1b[${codes.join(";")}m${text}\x1b[0m` : text;
 }
 
-/**
- * Render a background style string: bare colors (`blue`, `236`, `#1e1e2e`) mean `bg:`.
- * Returns undefined when the style sets no background color.
- */
-export function renderTerminalBackgroundStyle(style: ColorSpec, text: string): string | undefined {
-	const tokens = style
-		.trim()
-		.split(/\s+/)
-		.filter(Boolean)
-		.map((token) => (terminalColorToAnsi(token) === undefined ? token : `bg:${token}`));
-	if (!tokens.some((token) => token.toLowerCase().startsWith("bg:"))) return undefined;
-	const styled = renderTerminalStyle(tokens.join(" "), text);
+function renderTerminalBackgroundStyle(tokens: string[], text: string): string | undefined {
+	const bgTokens = tokens.map((token) =>
+		terminalColorToAnsi(token) === undefined ? token : `bg:${token}`,
+	);
+	if (!bgTokens.some((token) => token.toLowerCase().startsWith("bg:"))) return undefined;
+	const styled = renderTerminalStyle(bgTokens.join(" "), text);
 	return styled === text ? undefined : styled;
+}
+
+// Pi themes expose tokens as foreground colors; reuse the same color as a background.
+function themeTokenBackgroundAnsi(theme: ThemeLike, tokens: string[]): string | undefined {
+	const token = tokens.find((candidate) => themeColorTokens.has(candidate as ThemeColor));
+	if (token === undefined) return undefined;
+	let fg: string;
+	try {
+		fg = theme.getFgAnsi?.(token) ?? theme.fg(token, "");
+	} catch {
+		return undefined;
+	}
+	const params = /^\x1b\[([0-9;]+)m/.exec(fg)?.[1];
+	if (params?.startsWith("38;")) return `\x1b[48;${params.slice(3)}m`;
+	if (params && /^(?:3[0-7]|9[0-7])$/.test(params)) return `\x1b[${Number(params) + 10}m`;
+	return undefined;
+}
+
+/**
+ * Render a background style string: bare colors (`blue`, `236`, `#1e1e2e`) mean `bg:`,
+ * and Pi theme tokens (`accent`) use that token's color. Returns undefined when the
+ * style sets no background color.
+ */
+export function renderBackgroundStyle(
+	theme: ThemeLike | undefined,
+	style: ColorSpec,
+	text: string,
+): string | undefined {
+	const tokens = style.trim().split(/\s+/).filter(Boolean);
+	const terminal = renderTerminalBackgroundStyle(tokens, text);
+	if (terminal !== undefined || theme === undefined) return terminal;
+	const ansi = themeTokenBackgroundAnsi(theme, tokens);
+	return ansi === undefined ? undefined : `${ansi}${text}\x1b[49m`;
 }
 
 /**

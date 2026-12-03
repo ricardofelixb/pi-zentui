@@ -13,7 +13,7 @@ import {
 	EDITOR_ACCENT_FALLBACK,
 	EDITOR_BORDER_FALLBACK,
 	renderStyleForSourceOrFallbackStrict,
-	renderTerminalBackgroundStyle,
+	renderBackgroundStyle,
 } from "./style.ts";
 import {
 	sanitizeRenderedUserMessageLines,
@@ -215,8 +215,8 @@ function filledBackground(
 	const override = componentColor(config, "userMessages", "background");
 	if (override !== undefined) {
 		if (override.trim() === "") return undefined;
-		if (renderTerminalBackgroundStyle(override, "") !== undefined)
-			return (text) => renderTerminalBackgroundStyle(override, text) ?? text;
+		if (renderBackgroundStyle(theme, override, "") !== undefined)
+			return (text) => renderBackgroundStyle(theme, override, text) ?? text;
 	}
 	if (typeof theme?.bg !== "function") return undefined;
 	return (text) => {

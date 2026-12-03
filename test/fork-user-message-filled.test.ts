@@ -97,6 +97,30 @@ describe("filled user-message style", () => {
 		}
 	});
 
+	it("resolves a theme-token override to that token's color as a background", () => {
+		const theme = stubTheme();
+		const fgAnsi: Record<string, string> = {
+			accent: "\x1b[38;2;1;2;3m",
+			success: "\x1b[38;5;99m",
+			muted: "\x1b[90m",
+		};
+		Reflect.set(theme, "getFgAnsi", (token: string) => fgAnsi[token] ?? "\x1b[39m");
+		for (const [background, expected] of [
+			["accent", "\x1b[48;2;1;2;3m"],
+			["success bold", "\x1b[48;5;99m"],
+			["muted", "\x1b[100m"],
+		]) {
+			const rows = renderUserMessageStyle({
+				text: "Hello",
+				width: 12,
+				theme,
+				config: filledConfig(background),
+			});
+			expect(rows[0]).toContain(expected);
+			expect(rows[0]).not.toContain(THEME_BG);
+		}
+	});
+
 	it("renders no background for an empty (unstyled) override", () => {
 		const rows = renderUserMessageStyle({
 			text: "Hello",
