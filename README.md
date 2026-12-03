@@ -17,7 +17,7 @@
 Zentui lets you shape Pi’s interface one component at a time. Customize your editor, messages, progress display, and footer independently—use the pieces you want and leave the rest native.
 
 - **Editor** — Opencode, Opencode copy-friendly, Accent Rail, and Minimalist input treatments
-- **User messages** — framed, framed copy-friendly, compact, and labeled transcript messages
+- **User messages** — framed, framed copy-friendly, compact, labeled, and filled transcript messages
 - **Thinking (Experimental)** — optional Rail, Tree, or Streaming private thinking renderers, without owning the Working line
 - **Working line** — optional ownership of Pi's complete in-progress row and settled turn summary
 - **Tool display** — opt-in compact native tool calls/results and adaptive diffs ([reference](./docs/tool-display.md))
@@ -30,7 +30,7 @@ Editor, User messages, Thinking (Experimental), Working line, Tool display, and 
 | Surface                 | Default               | Available treatments                                                       |
 | ----------------------- | --------------------- | -------------------------------------------------------------------------- |
 | Editor                  | `opencode`            | Opencode, copy-friendly, Accent Rail, Minimalist                           |
-| User messages           | `framed`              | Framed, copy-friendly, Compact, Labeled                                    |
+| User messages           | `framed`              | Framed, copy-friendly, Compact, Labeled, Filled                            |
 | Thinking (Experimental) | disabled (`tree`)     | Rail, Tree, Streaming                                                      |
 | Working line            | disabled              | Five spinner presets, live tool/time/thinking/token segments, turn summary |
 | Tool display            | disabled (`opencode`) | Native, Opencode, Balanced, Verbose                                        |
