@@ -62,7 +62,7 @@ export const componentColorKeys = {
 		"thinkingXhigh",
 		"thinkingMax",
 	],
-	userMessages: ["accent", "border"],
+	userMessages: ["accent", "border", "background"],
 	selectorBorders: ["border"],
 	workingLine: ["low", "mid", "high", "tokenRate", "turnSummary"],
 } as const;
@@ -130,7 +130,11 @@ export function componentColor<O extends ColorOwner>(
 	if (typeof local === "string" && isSupportedColorSpec(local)) return local;
 	if (owner === "workingLine" && key === "turnSummary")
 		return componentColor(config, "workingLine", "high");
-	if (owner === "selectorBorders" || ["prNumber", "prUrl", "ci", "tokenRate"].includes(key))
+	if (
+		owner === "selectorBorders" ||
+		(owner === "userMessages" && key === "background") ||
+		["prNumber", "prUrl", "ci", "tokenRate"].includes(key)
+	)
 		return undefined;
 	const legacy =
 		owner === "editor"

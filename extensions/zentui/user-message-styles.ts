@@ -13,6 +13,7 @@ import {
 	EDITOR_ACCENT_FALLBACK,
 	EDITOR_BORDER_FALLBACK,
 	renderStyleForSourceOrFallbackStrict,
+	renderBackgroundStyle,
 } from "./style.ts";
 import {
 	sanitizeRenderedUserMessageLines,
@@ -28,7 +29,14 @@ export type UserMessageStyleRenderInput = {
 		theme: MarkdownTheme;
 		defaultTextStyle: ConstructorParameters<typeof Markdown>[4];
 		options: ConstructorParameters<typeof Markdown>[5];
+		/** Host horizontal padding (Pi `outputPad`); only the filled style uses it. */
+		paddingX?: number;
 	};
+};
+
+type MarkdownLayout = {
+	paddingX: number;
+	bgColor?: (text: string) => string;
 };
 
 function themeFg(theme: Theme | undefined, color: ThemeColor, text: string): string {
@@ -56,17 +64,22 @@ export function makeMarkdownTheme(theme: Theme | undefined): MarkdownTheme {
 	};
 }
 
-function renderMarkdown(input: UserMessageStyleRenderInput, width: number): string[] {
+function renderMarkdown(
+	input: UserMessageStyleRenderInput,
+	width: number,
+	layout: MarkdownLayout = { paddingX: 0 },
+): string[] {
 	const { text, theme, markdown } = input;
 	const transform = markdown?.options?.transform;
+	const textStyle = markdown?.defaultTextStyle ?? {
+		color: (content: string) => themeFg(theme, "userMessageText", content),
+	};
 	const renderer = new Markdown(
 		text,
-		0,
+		layout.paddingX,
 		0,
 		markdown?.theme ?? makeMarkdownTheme(theme),
-		markdown?.defaultTextStyle ?? {
-			color: (content) => themeFg(theme, "userMessageText", content),
-		},
+		layout.bgColor ? { ...textStyle, bgColor: layout.bgColor } : textStyle,
 		// OMP's native Markdown uses the sixth argument for numeric code-block
 		// indentation, not Pi's parser options. Leave its supported default intact.
 		"describe" in Markdown.prototype
@@ -194,6 +207,39 @@ function renderLabeled(input: UserMessageStyleRenderInput): string[] {
 	return [top, ...body.map(side), bottom];
 }
 
+/** Background override, else Pi's own user-message background; empty override = none. */
+function filledBackground(
+	theme: Theme | undefined,
+	config: ZentuiConfig,
+): ((text: string) => string) | undefined {
+	const override = componentColor(config, "userMessages", "background");
+	if (override !== undefined) {
+		if (override.trim() === "") return undefined;
+		if (renderBackgroundStyle(theme, override, "") !== undefined)
+			return (text) => renderBackgroundStyle(theme, override, text) ?? text;
+	}
+	if (typeof theme?.bg !== "function") return undefined;
+	return (text) => {
+		try {
+			return theme.bg("userMessageBg", text);
+		} catch {
+			return text;
+		}
+	};
+}
+
+// Pi's native block (full-width background, host padding) without its blank
+// rows above and below the text.
+function renderFilled(input: UserMessageStyleRenderInput): string[] {
+	const { width, theme, config } = input;
+	if (width <= 0) return [""];
+	const paddingX = Math.max(0, Math.floor(input.markdown?.paddingX ?? 1));
+	return renderMarkdown(input, width, {
+		paddingX: width > paddingX * 2 ? paddingX : 0,
+		bgColor: filledBackground(theme, config),
+	}).map((line) => (visibleWidth(line) > width ? truncateToWidth(line, width, "") : line));
+}
+
 export function userMessageStyleCacheKey(config: ZentuiConfig): string {
 	const messages = config.components.userMessages;
 	switch (messages.style) {
@@ -226,6 +272,10 @@ export function userMessageStyleCacheKey(config: ZentuiConfig): string {
 				componentColor(config, "userMessages", "border") ?? "<inherit>",
 				"User:v1",
 			].join("\0");
+		case "filled":
+			return ["filled", componentColor(config, "userMessages", "background") ?? "<inherit>"].join(
+				"\0",
+			);
 	}
 }
 
@@ -239,6 +289,8 @@ function renderSelectedUserMessageStyle(input: UserMessageStyleRenderInput): str
 			return renderCompact(input);
 		case "labeled":
 			return renderLabeled(input);
+		case "filled":
+			return renderFilled(input);
 	}
 }
 
