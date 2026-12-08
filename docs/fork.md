@@ -13,7 +13,7 @@ This is `ricardofelixb/pi-zentui`, a fork of [`lmilojevicc/pi-zentui`](https://g
   - `extensions/zentui/config.ts` — `UserMessageStyle` union, `resolveUserMessagesSelection`, `knownComponentStyleIds.userMessages`. No `styles.filled` entry (it has no options), so upstream's canonical-defaults test is unchanged.
   - `extensions/zentui/component-colors.ts` — `background` in `componentColorKeys.userMessages`; excluded from the legacy shared-color fallback.
   - `extensions/zentui/style.ts` — `renderBackgroundStyle()` (terminal colors as `bg:`, Pi theme tokens via the token's foreground color).
-  - `extensions/zentui/user-message-styles.ts` — `renderFilled`, `filledBackground`, cache key, `renderMarkdown` padding/background layout parameter.
+  - `extensions/zentui/user-message-styles.ts` — `renderFilled`, `filledBackground`, cache key, and an optional padding/background layout for `renderMarkdown`. The helper keeps upstream's read-only render rows.
   - `extensions/zentui/user-message.ts` — one line passing the native Markdown `paddingX` (Pi `outputPad`) into the style input.
   - `extensions/zentui/settings-command.ts` — `Filled` label in the style menu (the preview and Color overrides menu pick it up automatically).
   - `docs/configuration.md`, `README.md` — style list and color-owner table.
