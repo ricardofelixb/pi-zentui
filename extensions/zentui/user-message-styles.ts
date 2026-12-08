@@ -68,7 +68,7 @@ function renderMarkdown(
 	input: UserMessageStyleRenderInput,
 	width: number,
 	layout: MarkdownLayout = { paddingX: 0 },
-): string[] {
+): readonly string[] {
 	const { text, theme, markdown } = input;
 	const transform = markdown?.options?.transform;
 	const textStyle = markdown?.defaultTextStyle ?? {
