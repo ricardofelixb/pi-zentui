@@ -70,6 +70,7 @@ vi.mock("../extensions/zentui/telemetry", () => ({
 }));
 
 import { loadConfig, type ZentuiConfig } from "../extensions/zentui/config";
+import { formatCwdLabel } from "../extensions/zentui/format";
 import zentui, { activeFooterReferences } from "../extensions/zentui/index";
 import { RepositoryRootController } from "../extensions/zentui/repository-root";
 
@@ -295,7 +296,9 @@ describe("owned project demand through real index and git reader", () => {
 			expect(existsSync).not.toHaveBeenCalled();
 			await vi.advanceTimersByTimeAsync(5000);
 			expect(existsSync).toHaveBeenCalled();
-			expect(footer.render(200).join("")).toContain(h.ctx.cwd);
+			expect(footer.render(200).join("").trim()).toBe(
+				formatCwdLabel(h.ctx.cwd, "", { mode: "full" }),
+			);
 			create();
 			await vi.advanceTimersByTimeAsync(5000);
 			vi.mocked(existsSync).mockClear();
