@@ -19,13 +19,18 @@ This is `ricardofelixb/pi-zentui`, a fork of [`lmilojevicc/pi-zentui`](https://g
   - `docs/configuration.md`, `README.md` — style list and color-owner table.
   - `test/component-colors.test.ts` — upstream's "resolves every role before its historical global role" test hard-codes which keys have no shared fallback; `userMessages.background` is added to that list (two conditions). Upstream would need the same edit.
 
+### Footer test with home-relative temporary paths
+
+- **Kind:** upstream candidate, test only. No runtime hooks or settings.
+- `test/project-demand-integration.test.ts` checks for the full display path after a Git marker disappears. The expected label follows the existing home directory formatting.
+
 ## Quick checks
 
 ```bash
 npm run lint
 npm run fmt:check
 npm run typecheck
-npx vitest run test/fork-*.test.ts test/user-message-*.test.ts test/component-colors.test.ts test/config.test.ts
+npx vitest run test/fork-*.test.ts test/user-message-*.test.ts test/component-colors.test.ts test/config.test.ts test/project-demand-integration.test.ts
 ```
 
 Run the full `npm run verify` and `npm run pack:check` before a release; CI runs them on PRs.
