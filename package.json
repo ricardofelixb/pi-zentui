@@ -49,9 +49,9 @@
 		"@earendil-works/pi-ai": ">=1.0.0",
 		"@earendil-works/pi-coding-agent": ">=1.0.0",
 		"@earendil-works/pi-tui": ">=1.0.0",
-		"@oh-my-pi/pi-ai": ">=18.4.10",
-		"@oh-my-pi/pi-coding-agent": ">=18.4.10",
-		"@oh-my-pi/pi-tui": ">=18.4.10"
+		"@oh-my-pi/pi-ai": ">=19.2.0",
+		"@oh-my-pi/pi-coding-agent": ">=19.2.0",
+		"@oh-my-pi/pi-tui": ">=19.2.0"
 	},
 	"peerDependenciesMeta": {
 		"@earendil-works/pi-ai": {
@@ -91,12 +91,12 @@
 		"@earendil-works/pi-ai": "^1.0.3",
 		"@earendil-works/pi-coding-agent": "^1.0.3",
 		"@earendil-works/pi-tui": "^1.0.3",
-		"@oh-my-pi/pi-ai": "18.14.0",
-		"@oh-my-pi/pi-coding-agent": "18.14.0",
-		"@oh-my-pi/pi-tui": "18.14.0",
+		"@oh-my-pi/pi-ai": "19.8.9",
+		"@oh-my-pi/pi-coding-agent": "19.8.9",
+		"@oh-my-pi/pi-tui": "19.8.9",
 		"@types/node": "^26.6.2",
-		"oxfmt": "0.80.0",
-		"oxlint": "1.95.0",
+		"oxfmt": "0.82.0",
+		"oxlint": "1.97.0",
 		"oxlint-tsgolint": "7.0.2009",
 		"typescript": "^7.0.2",
 		"vitest": "^5.0.1"
