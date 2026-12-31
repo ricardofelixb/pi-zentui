@@ -17,6 +17,12 @@ vi.mock("@oh-my-pi/pi-ai", () => ({
 	shouldSendServiceTier: () => false,
 }));
 
+// Exercise the defaults without reading the developer's Zentui settings.
+vi.mock("../extensions/zentui/config", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("../extensions/zentui/config")>();
+	return { ...actual, loadConfig: () => actual.mergeConfig({}) };
+});
+
 // The OMP width module loads native code that only runs under Bun; the omp load test covers it.
 vi.mock("../extensions/zentui/text-width-omp", () => ({}));
 
